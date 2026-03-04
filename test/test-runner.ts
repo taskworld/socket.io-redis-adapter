@@ -41,7 +41,7 @@ const clusterNodes = [
 function testSuite(
   createAdapter: any,
   redisPackage: string = "redis@4",
-  sharded = false
+  sharded = false,
 ) {
   commonTestSuite(createAdapter);
   specificsTestSuite(createAdapter, redisPackage, sharded);
@@ -172,7 +172,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "redis@4",
-      true
+      true,
     ));
 
   describe("[sharded] redis@4 standalone (dynamic subscription mode & dynamic private channels)", () =>
@@ -194,7 +194,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "redis@4",
-      true
+      true,
     ));
 
   describe("[sharded] redis@4 standalone (static subscription mode)", () =>
@@ -216,7 +216,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "redis@4",
-      true
+      true,
     ));
 
   describe("[sharded] redis@4 cluster", () =>
@@ -238,7 +238,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "redis@4",
-      true
+      true,
     ));
 
   describe("[sharded] ioredis standalone", () =>
@@ -256,7 +256,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "ioredis",
-      true
+      true,
     ));
 
   // FIXME see https://github.com/luin/ioredis/issues/1759
@@ -275,7 +275,7 @@ describe("@socket.io/redis-adapter", () => {
         ];
       },
       "ioredis",
-      true
+      true,
     ));
 
   import("./custom-parser");

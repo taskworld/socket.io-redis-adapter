@@ -59,7 +59,7 @@ export interface ShardedRedisAdapterOptions {
 export function createShardedAdapter(
   pubClient: any,
   subClient: any,
-  opts?: ShardedRedisAdapterOptions
+  opts?: ShardedRedisAdapterOptions,
 ) {
   return function (nsp) {
     return new ShardedRedisAdapter(nsp, pubClient, subClient, opts);
@@ -84,7 +84,7 @@ class ShardedRedisAdapter extends ClusterAdapter {
         channelPrefix: "socket.io",
         subscriptionMode: "dynamic",
       },
-      opts
+      opts,
     );
 
     this.channel = `${this.opts.channelPrefix}#${nsp.name}#`;
@@ -139,7 +139,7 @@ class ShardedRedisAdapter extends ClusterAdapter {
     }
 
     return Promise.all(
-      channels.map((channel) => SUNSUBSCRIBE(this.subClient, channel))
+      channels.map((channel) => SUNSUBSCRIBE(this.subClient, channel)),
     ).then();
   }
 
@@ -148,7 +148,7 @@ class ShardedRedisAdapter extends ClusterAdapter {
     debug("publishing message of type %s to %s", message.type, channel);
 
     return SPUBLISH(this.pubClient, channel, this.encode(message)).then(
-      () => ""
+      () => "",
     );
   }
 
@@ -176,14 +176,14 @@ class ShardedRedisAdapter extends ClusterAdapter {
 
   override doPublishResponse(
     requesterUid: string,
-    response: ClusterResponse
+    response: ClusterResponse,
   ): Promise<void> {
     debug("publishing response of type %s to %s", response.type, requesterUid);
 
     return SPUBLISH(
       this.pubClient,
       `${this.channel}${requesterUid}#`,
-      this.encode(response)
+      this.encode(response),
     ).then();
   }
 

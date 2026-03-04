@@ -339,7 +339,7 @@ export function testSuite(createAdapter: any) {
 
         servers[0].serverSideEmit("hello", (err: Error, response: any) => {
           expect(err.message).to.be(
-            "timeout reached: only 1 responses received out of 2"
+            "timeout reached: only 1 responses received out of 2",
           );
           expect(response).to.be.an(Array);
           expect(response).to.contain(2);

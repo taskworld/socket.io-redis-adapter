@@ -65,7 +65,7 @@ const kPendingUnsubscribes = Symbol("pendingUnsubscribes");
 export function SSUBSCRIBE(
   redisClient: any,
   channel: string,
-  handler: (rawMessage: Buffer, channel: Buffer) => void
+  handler: (rawMessage: Buffer, channel: Buffer) => void,
 ): Promise<void> {
   if (isRedisV4Client(redisClient)) {
     return redisClient.sSubscribe(channel, handler, RETURN_BUFFERS);
@@ -77,7 +77,7 @@ export function SSUBSCRIBE(
         redisClient[kListener] = (rawChannel: Buffer, message: Buffer) => {
           redisClient[kHandlers].get(rawChannel.toString())?.(
             message,
-            rawChannel
+            rawChannel,
           );
         };
         redisClient.on("smessageBuffer", redisClient[kListener]);
@@ -97,7 +97,7 @@ export function SSUBSCRIBE(
 
 export function SUNSUBSCRIBE(
   redisClient: any,
-  channel: string | string[]
+  channel: string | string[],
 ): Promise<void> {
   if (isRedisV4Client(redisClient)) {
     return redisClient.sUnsubscribe(channel);
@@ -123,7 +123,7 @@ export function SUNSUBSCRIBE(
 
     // Track pending unsubscribe for each channel
     channels.forEach((c) =>
-      redisClient[kPendingUnsubscribes]?.set(c, unsubscribePromise)
+      redisClient[kPendingUnsubscribes]?.set(c, unsubscribePromise),
     );
 
     return unsubscribePromise;
@@ -136,7 +136,7 @@ export function SUNSUBSCRIBE(
 export function SPUBLISH(
   redisClient: any,
   channel: string,
-  payload: string | Uint8Array
+  payload: string | Uint8Array,
 ) {
   if (isRedisV4Client(redisClient)) {
     return redisClient.sPublish(channel, payload);
@@ -153,7 +153,7 @@ export function PUBSUB(redisClient: any, arg: string, channel: string) {
         return node
           .send_command("PUBSUB", [arg, channel])
           .then(parseNumSubResponse);
-      })
+      }),
     ).then(sumValues);
   } else if (isRedisV4Client(redisClient)) {
     const isCluster = Array.isArray(redisClient.masters);
@@ -165,7 +165,7 @@ export function PUBSUB(redisClient: any, arg: string, channel: string) {
           return node.client
             .sendCommand(["PUBSUB", arg, channel])
             .then(parseNumSubResponse);
-        })
+        }),
       ).then(sumValues);
     } else {
       // redis@4 standalone
