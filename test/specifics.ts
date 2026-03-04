@@ -7,7 +7,7 @@ import type { RedisAdapter } from "../lib";
 export function testSuite(
   createAdapter: any,
   redisPackage: string,
-  sharded: boolean
+  sharded: boolean,
 ) {
   describe("specifics", () => {
     let servers: Server[];
@@ -65,14 +65,14 @@ export function testSuite(
           return parseInfo(
             await (
               servers[2].of("/").adapter as RedisAdapter
-            ).pubClient.sendCommand(["info"])
+            ).pubClient.sendCommand(["info"]),
           );
         } else if (process.env.REDIS_CLIENT === "ioredis") {
           // @ts-ignore
           return parseInfo(
             await (servers[2].of("/").adapter as RedisAdapter).pubClient.call(
-              "info"
-            )
+              "info",
+            ),
           );
         } else {
           return await new Promise((resolve, reject) => {
@@ -84,7 +84,7 @@ export function testSuite(
                   reject(err);
                 }
                 resolve(parseInfo(result));
-              }
+              },
             );
           });
         }
@@ -134,7 +134,7 @@ export function testSuite(
           .then(() => {
             (servers[2].of("/").adapter as RedisAdapter).pubClient.publish(
               "foo",
-              "bar"
+              "bar",
             );
           });
       });
@@ -147,7 +147,7 @@ export function testSuite(
           .then(() => {
             (servers[2].of("/").adapter as RedisAdapter).pubClient.publish(
               "woot",
-              "toow"
+              "toow",
             );
           });
       });
@@ -159,16 +159,16 @@ export function testSuite(
           () => {
             (servers[2].of("/").adapter as RedisAdapter).pubClient.publish(
               "foo",
-              "bar"
+              "bar",
             );
-          }
+          },
         );
 
         (servers[0].of("/").adapter as RedisAdapter).subClient.on(
           "pmessageBuffer",
           () => {
             setTimeout(done, 50);
-          }
+          },
         );
       });
 
@@ -178,16 +178,16 @@ export function testSuite(
           () => {
             (servers[2].of("/").adapter as RedisAdapter).pubClient.publish(
               "woot",
-              "toow"
+              "toow",
             );
-          }
+          },
         );
 
         (servers[0].of("/").adapter as RedisAdapter).subClient.on(
           "messageBuffer",
           () => {
             setTimeout(done, 50);
-          }
+          },
         );
       });
     }

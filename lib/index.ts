@@ -5,8 +5,6 @@ import { parseTimeout, PUBSUB } from "./util";
 
 const debug = require("debug")("socket.io-redis");
 
-module.exports = exports = createAdapter;
-
 /**
  * Request types, for messages between nodes
  */
@@ -88,7 +86,7 @@ export interface RedisAdapterOptions {
 export function createAdapter(
   pubClient: any,
   subClient: any,
-  opts?: Partial<RedisAdapterOptions>
+  opts?: Partial<RedisAdapterOptions>,
 ) {
   return function (nsp) {
     return new RedisAdapter(nsp, pubClient, subClient, opts);
@@ -124,7 +122,7 @@ export class RedisAdapter extends Adapter {
     nsp: any,
     readonly pubClient: any,
     readonly subClient: any,
-    opts: Partial<RedisAdapterOptions> = {}
+    opts: Partial<RedisAdapterOptions> = {},
   ) {
     super(nsp);
 
@@ -154,7 +152,7 @@ export class RedisAdapter extends Adapter {
       this.subClient.pSubscribe(
         this.channel + "*",
         this.redisListeners.get("psub"),
-        true
+        true,
       );
       this.subClient.subscribe(
         [
@@ -163,7 +161,7 @@ export class RedisAdapter extends Adapter {
           this.specificResponseChannel,
         ],
         this.redisListeners.get("sub"),
-        true
+        true,
       );
     } else {
       this.redisListeners.set("pmessageBuffer", this.onmessage.bind(this));
@@ -172,7 +170,7 @@ export class RedisAdapter extends Adapter {
       this.subClient.psubscribe(this.channel + "*");
       this.subClient.on(
         "pmessageBuffer",
-        this.redisListeners.get("pmessageBuffer")
+        this.redisListeners.get("pmessageBuffer"),
       );
 
       this.subClient.subscribe([
@@ -182,7 +180,7 @@ export class RedisAdapter extends Adapter {
       ]);
       this.subClient.on(
         "messageBuffer",
-        this.redisListeners.get("messageBuffer")
+        this.redisListeners.get("messageBuffer"),
       );
     }
 
@@ -420,7 +418,7 @@ export class RedisAdapter extends Adapter {
               type: RequestType.SERVER_SIDE_EMIT,
               requestId: request.requestId,
               data: arg,
-            })
+            }),
           );
         };
         request.data.push(callback);
@@ -449,7 +447,7 @@ export class RedisAdapter extends Adapter {
                 type: RequestType.BROADCAST_CLIENT_COUNT,
                 requestId: request.requestId,
                 clientCount,
-              })
+              }),
             );
           },
           (arg) => {
@@ -461,9 +459,9 @@ export class RedisAdapter extends Adapter {
                 type: RequestType.BROADCAST_ACK,
                 requestId: request.requestId,
                 packet: arg,
-              })
+              }),
             );
-          }
+          },
         );
         break;
       }
@@ -596,7 +594,7 @@ export class RedisAdapter extends Adapter {
         debug(
           "serverSideEmit: got %d responses out of %d",
           request.responses.length,
-          request.numSub
+          request.numSub,
         );
         if (request.responses.length === request.numSub) {
           clearTimeout(request.timeout);
@@ -646,7 +644,7 @@ export class RedisAdapter extends Adapter {
     packet: any,
     opts: BroadcastOptions,
     clientCountCallback: (clientCount: number) => void,
-    ack: (...args: any[]) => void
+    ack: (...args: any[]) => void,
   ) {
     packet.nsp = this.nsp.name;
 
@@ -675,7 +673,7 @@ export class RedisAdapter extends Adapter {
       // will simply clean up the ackRequests map after the given delay
       const ackTimeout = parseTimeout(
         opts.flags?.timeout,
-        this.requestsTimeout
+        this.requestsTimeout,
       );
 
       const timeout = setTimeout(() => {
@@ -717,7 +715,7 @@ export class RedisAdapter extends Adapter {
       const timeout = setTimeout(() => {
         if (this.requests.has(requestId)) {
           reject(
-            new Error("timeout reached while waiting for allRooms response")
+            new Error("timeout reached while waiting for allRooms response"),
           );
           this.requests.delete(requestId);
         }
@@ -766,7 +764,9 @@ export class RedisAdapter extends Adapter {
       const timeout = setTimeout(() => {
         if (this.requests.has(requestId)) {
           reject(
-            new Error("timeout reached while waiting for fetchSockets response")
+            new Error(
+              "timeout reached while waiting for fetchSockets response",
+            ),
           );
           this.requests.delete(requestId);
         }
@@ -881,9 +881,9 @@ export class RedisAdapter extends Adapter {
       if (storedRequest) {
         ack(
           new Error(
-            `timeout reached: only ${storedRequest.responses.length} responses received out of ${storedRequest.numSub}`
+            `timeout reached: only ${storedRequest.responses.length} responses received out of ${storedRequest.numSub}`,
           ),
-          storedRequest.responses
+          storedRequest.responses,
         );
         this.requests.delete(requestId);
       }
@@ -922,7 +922,7 @@ export class RedisAdapter extends Adapter {
       this.subClient.pUnsubscribe(
         this.channel + "*",
         this.redisListeners.get("psub"),
-        true
+        true,
       );
 
       // There is a bug in redis v4 when unsubscribing multiple channels at once, so we'll unsub one at a time.
@@ -930,23 +930,23 @@ export class RedisAdapter extends Adapter {
       this.subClient.unsubscribe(
         this.requestChannel,
         this.redisListeners.get("sub"),
-        true
+        true,
       );
       this.subClient.unsubscribe(
         this.responseChannel,
         this.redisListeners.get("sub"),
-        true
+        true,
       );
       this.subClient.unsubscribe(
         this.specificResponseChannel,
         this.redisListeners.get("sub"),
-        true
+        true,
       );
     } else {
       this.subClient.punsubscribe(this.channel + "*");
       this.subClient.off(
         "pmessageBuffer",
-        this.redisListeners.get("pmessageBuffer")
+        this.redisListeners.get("pmessageBuffer"),
       );
 
       this.subClient.unsubscribe([
@@ -956,7 +956,7 @@ export class RedisAdapter extends Adapter {
       ]);
       this.subClient.off(
         "messageBuffer",
-        this.redisListeners.get("messageBuffer")
+        this.redisListeners.get("messageBuffer"),
       );
     }
 
